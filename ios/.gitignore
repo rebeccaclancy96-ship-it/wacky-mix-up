@@ -1,0 +1,47 @@
+# Xcode
+xcuserdata/
+DerivedData/
+build/
+*.xcarchive
+
+# Xcode project files
+*.pbxuser
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+*.xccheckout
+*.xcscmblueprint
+*.xcodeproj/*
+!*.xcodeproj/project.pbxproj
+!*.xcodeproj/xcshareddata/
+!*.xcodeproj/project.xcworkspace/
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# CocoaPods
+Pods/
+Podfile.lock
+
+# Distribution
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# macOS
+.DS_Store
+
+# Sensitive files
+# local env files
+.env*.local
+# managed env file
+.env.managed
+
+GoogleService-Info.plist
+*.p12
+*.mobileprovision
+
+# logs
+ios.log
+xcodebuild.log

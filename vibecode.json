@@ -1,4 +1,13 @@
 {
   "schemaVersion": 1,
-  "apps": {}
+  "apps": {
+    "ios": {
+      "path": "ios",
+      "xcode": {
+        "project": "ios/vibecodedapp.xcodeproj",
+        "scheme": "vibecodedapp"
+      },
+      "bundleId": "com.vibecodeapp.app-dzyq2m8q59th"
+    }
+  }
 }

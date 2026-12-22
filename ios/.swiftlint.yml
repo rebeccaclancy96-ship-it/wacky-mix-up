@@ -1,0 +1,5 @@
+# SwiftLint rules for this app. `swiftlint lint` in ios/ reads this file.
+# A name shorter than three characters is a warning, never an error. SwiftLint's default
+# makes every one-letter name (`for i in`, `{ x in`) an error.
+identifier_name:
+  min_length: 3
