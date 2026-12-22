@@ -14,8 +14,9 @@ struct CreatureView: View {
         (150, 65), (172, 77), (118, 81), (116, 91), (160, 86), (161, 96)
     ]
 
+    /// Every featured recipe has its own painted creature; the first twelve have tuned hat anchors.
     private var heroIndex: Int? {
-        guard let n = recipe.featuredNumber, n >= 1, n <= 12 else { return nil }
+        guard let n = recipe.featuredNumber, n >= 1 else { return nil }
         return n - 1
     }
 
@@ -32,7 +33,7 @@ struct CreatureView: View {
         let hero = heroIndex
         let ids = [head?.id, body?.id]
         let showWings = worn.contains("wings") || ids.contains("butterfly") || ids.contains("fairy")
-        let anchor = hero.map { Self.heroAnchors[$0] } ?? (160, 95)
+        let anchor = hero.flatMap { $0 < Self.heroAnchors.count ? Self.heroAnchors[$0] : nil } ?? (160, 95)
         let dx = anchor.0 - 160
         let dy = anchor.1 - 95
 
