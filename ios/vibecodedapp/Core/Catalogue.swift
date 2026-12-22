@@ -51,6 +51,12 @@ struct Catalogue: Sendable {
 
     func isPlayable(_ id: String) -> Bool { playableIDs.contains(id) }
 
+    /// Any creature that can be drawn: the 70 regular recipes or one of the three legendary dragons.
+    func anyRecipe(_ id: String) -> Recipe? {
+        if let r = recipes[id] { return r }
+        return Legendary.find(id)?.recipe
+    }
+
     /// Ingredients that belong to at least one finished recipe.
     var firstOptions: Set<String> { Set(playable.flatMap { [$0.a, $0.b] }) }
 

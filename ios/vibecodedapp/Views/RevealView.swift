@@ -13,7 +13,7 @@ struct RevealView: View {
     var body: some View {
         ZStack {
             ScreenBackground(name: "collection")
-            if let r = catalogue.recipes[recipeID] {
+            if store.isUnlocked(recipeID), let r = catalogue.recipes[recipeID] {
                 VStack(spacing: 10) {
                     OutlinedText(text: isNew ? "New Creature Discovered!" : "Look who's back!",
                                  size: 28, fill: .wkSun, width: 3)
@@ -39,6 +39,7 @@ struct RevealView: View {
         }
         .overlay { if isNew { ConfettiView(calm: store.reduceMotion).ignoresSafeArea() } }
         .toolbar(.hidden, for: .navigationBar)
+        .trophyCelebration(after: 2.8)
         .onAppear {
             withAnimation(store.reduceMotion ? .easeOut(duration: 0.2) : .spring(response: 0.6, dampingFraction: 0.55)) {
                 shown = true

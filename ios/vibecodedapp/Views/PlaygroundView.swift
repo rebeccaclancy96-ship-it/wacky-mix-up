@@ -9,7 +9,7 @@ struct CreatureStrip: View {
         ScrollViewReader { proxy in
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
-                    ForEach(store.discoveredRecipes) { r in
+                    ForEach(store.unlockedRecipes) { r in
                         Button {
                             Haptics.tap()
                             store.selected = r.id
@@ -68,6 +68,7 @@ struct PlaygroundView: View {
     @State private var hearts = false
     @State private var resetTask: Task<Void, Never>?
     @State private var asleepBreath = false
+    @State private var abilityTick = 0
 
     private let catalogue = Catalogue.shared
     private let foods = ["banana", "pizza", "donut", "strawberry"]
@@ -76,7 +77,7 @@ struct PlaygroundView: View {
     private var recipe: Recipe? { store.activeRecipe }
 
     var body: some View {
-        if store.discoveredRecipes.isEmpty {
+        if store.unlockedRecipes.isEmpty {
             NoCreaturesYetView(title: "Playground")
         } else {
             content
@@ -114,6 +115,7 @@ struct PlaygroundView: View {
     private var stage: some View {
         ZStack {
             if let r = recipe {
+                AbilityEffects(ability: Legendary.find(r.id)?.ability, tick: abilityTick, calm: store.reduceMotion)
                 creature(r)
                 if let message {
                     Text(message).font(WackyFont.game(20, relativeTo: .title3)).foregroundStyle(Color.wkOutline)
@@ -256,6 +258,7 @@ struct PlaygroundView: View {
     // MARK: Behaviour
 
     private func run(_ a: PlayAction) {
+        abilityTick += 1
         if napping { napping = false }
         action = a
         trigger += 1

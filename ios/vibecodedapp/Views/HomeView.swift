@@ -49,7 +49,9 @@ struct HomeView: View {
             .accessibilityHidden(true)
         }
         .toolbar(.hidden, for: .navigationBar)
+        .trophyCelebration(after: 0.8)
         .onAppear {
+            if store.trophyAwarded, store.pendingLegendaryReveal { nav.push(.legendaryReveal(isFirst: true)) }
             withAnimation(.spring(response: 0.7, dampingFraction: 0.6)) { appeared = true }
             if !store.reduceMotion {
                 withAnimation(.easeInOut(duration: 1.7).repeatForever(autoreverses: true)) { bob = true }

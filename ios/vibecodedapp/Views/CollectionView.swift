@@ -16,6 +16,7 @@ struct CollectionView: View {
                 HStack { BackButton { nav.pop() }; Spacer() }
                 WoodenSign(title: "My Creatures", width: 230, size: 24)
                 progress
+                rewardBar
                 ScrollView {
                     LazyVGrid(columns: columns, spacing: 10) {
                         ForEach(catalogue.playable) { r in
@@ -31,12 +32,77 @@ struct CollectionView: View {
                         }
                     }
                     .padding(.horizontal, 38).padding(.vertical, 8)
+                    if store.trophyAwarded { legendarySection }
                     if !store.legacyRecipes.isEmpty { legacySection(store.legacyRecipes) }
                 }
             }
             .frame(maxWidth: 600)
         }
         .toolbar(.hidden, for: .navigationBar)
+    }
+
+    /// Neutral mystery reward until 70/70, then the golden trophy linked to the secret laboratory.
+    private var rewardBar: some View {
+        Group {
+            if store.trophyAwarded {
+                Button { nav.push(.legendaryLab) } label: {
+                    HStack(spacing: 10) {
+                        Image("reward_golden_laboratory_trophy").resizable().scaledToFit().frame(height: 46)
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text("Golden Laboratory Trophy").font(WackyFont.game(15, relativeTo: .subheadline))
+                            Text("Enter the Legendary Laboratory").font(WackyFont.game(12, relativeTo: .caption))
+                        }
+                        Spacer()
+                        Image(systemName: "chevron.right.circle.fill").font(.title3)
+                    }
+                    .foregroundStyle(Color.wkOutline)
+                    .padding(.horizontal, 12).padding(.vertical, 6)
+                    .background(Capsule().fill(Color.wkSun))
+                    .overlay(Capsule().stroke(Color.white, lineWidth: 3))
+                }
+                .buttonStyle(PressableStyle())
+                .accessibilityLabel("Golden Laboratory Trophy. Enter the Legendary Laboratory.")
+                .accessibilityIdentifier("trophy-button")
+            } else {
+                HStack(spacing: 10) {
+                    Image(systemName: "questionmark.circle.fill").font(.title2).foregroundStyle(Color.wkSun)
+                    Text("Find all 70 to unlock a secret reward!").font(WackyFont.game(14, relativeTo: .caption))
+                        .foregroundStyle(.white)
+                }
+                .padding(.horizontal, 14).padding(.vertical, 8)
+                .background(Capsule().fill(Color.wkNight.opacity(0.7)))
+                .accessibilityIdentifier("mystery-reward")
+            }
+        }
+        .padding(.horizontal, 40)
+    }
+
+    private var legendarySection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Legendary bonus: \(store.legendary == nil ? 0 : 1) of 1")
+                .font(WackyFont.game(17, relativeTo: .headline)).foregroundStyle(.white)
+                .shadow(color: .wkOutline, radius: 2, y: 1)
+                .accessibilityIdentifier("legendary-bonus")
+            if let l = store.legendary {
+                Button { nav.push(.detail(id: l.id)) } label: {
+                    HStack(spacing: 12) {
+                        CreatureView(recipe: l.recipe, outfit: store.outfit(for: l.id), size: 84)
+                        VStack(alignment: .leading, spacing: 2) {
+                            LegendaryBadge()
+                            Text(l.name).font(WackyFont.game(20, relativeTo: .title3)).foregroundStyle(Color.wkOutline)
+                        }
+                        Spacer()
+                    }
+                    .padding(8)
+                    .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color.wkCream))
+                    .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Color.wkSun, lineWidth: 3))
+                }
+                .buttonStyle(PressableStyle())
+                .accessibilityLabel("Legendary \(l.name)")
+                .accessibilityIdentifier("legendary-card")
+            }
+        }
+        .padding(.horizontal, 38).padding(.bottom, 12)
     }
 
     private var progress: some View {
@@ -100,17 +166,24 @@ struct CreatureDetailView: View {
     var body: some View {
         ZStack {
             ScreenBackground(name: "collection")
-            if let r = catalogue.recipes[recipeID] {
+            if store.isUnlocked(recipeID), let r = catalogue.anyRecipe(recipeID) {
                 ScrollView {
                     VStack(spacing: 12) {
                         WoodenSign(title: r.name, width: 300, size: 26)
                         CreatureView(recipe: r, outfit: store.outfit(for: r.id), size: 260)
+                        if Legendary.isLegendary(r.id) { LegendaryBadge() }
                         VStack(alignment: .leading, spacing: 10) {
-                            row("heart.fill", .wkMagenta, "Personality", Flavour.personality(r))
-                            row("fork.knife", .wkOrange, "Favourite snack", Flavour.snack(r))
-                            row("star.fill", .wkSun, "Fun fact", r.fun)
-                            if let (x, y) = catalogue.parts(of: r.id) {
-                                row("testtube.2", .wkGrape, "Recipe", "\(x.name) + \(y.name)")
+                            if let l = Legendary.find(r.id) {
+                                row("heart.fill", .wkMagenta, "Personality", l.personality)
+                                row("fork.knife", .wkOrange, "Favourite snack", l.snack)
+                                row("wand.and.stars", .wkGrape, "Special ability", l.abilityName)
+                            } else {
+                                row("heart.fill", .wkMagenta, "Personality", Flavour.personality(r))
+                                row("fork.knife", .wkOrange, "Favourite snack", Flavour.snack(r))
+                                row("star.fill", .wkSun, "Fun fact", r.fun)
+                                if let (x, y) = catalogue.parts(of: r.id) {
+                                    row("testtube.2", .wkGrape, "Recipe", "\(x.name) + \(y.name)")
+                                }
                             }
                         }
                         .padding(16)
@@ -144,5 +217,16 @@ struct CreatureDetailView: View {
             Spacer(minLength: 0)
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+struct LegendaryBadge: View {
+    var body: some View {
+        Label("LEGENDARY", systemImage: "crown.fill")
+            .font(WackyFont.game(13, relativeTo: .caption)).foregroundStyle(Color.wkOutline)
+            .padding(.horizontal, 10).padding(.vertical, 4)
+            .background(Capsule().fill(LinearGradient(colors: [.wkSun, .wkOrange], startPoint: .top, endPoint: .bottom)))
+            .overlay(Capsule().stroke(Color.white, lineWidth: 2))
+            .accessibilityLabel("Legendary")
     }
 }

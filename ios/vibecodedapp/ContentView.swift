@@ -17,6 +17,8 @@ struct RootView: View {
                     case .dressUp: DressUpView()
                     case .settings: SettingsView()
                     case .howToPlay: HowToPlayView()
+                    case .legendaryLab: LegendaryLabView()
+                    case .legendaryReveal(let isFirst): LegendaryRevealView(isFirst: isFirst)
                     }
                 }
         }

@@ -199,6 +199,8 @@ enum Route: Hashable {
     case dressUp
     case settings
     case howToPlay
+    case legendaryLab
+    case legendaryReveal(isFirst: Bool)
 }
 
 @MainActor

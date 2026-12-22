@@ -18,11 +18,11 @@ struct CreatureView: View {
         "chicken__horse": (211, 64), "fairy__monkey": (206, 59), "brachiosaurus__dog": (92, 58)
     ]
 
-    private var hasArt: Bool { Catalogue.shared.isPlayable(recipe.id) }
+    private var hasArt: Bool { Catalogue.shared.isPlayable(recipe.id) || Legendary.isLegendary(recipe.id) }
 
     var body: some View {
         let worn = Set(outfit.values)
-        let anchor = Self.headAnchors[recipe.id] ?? (160, 95)
+        let anchor = Legendary.find(recipe.id)?.headAnchor ?? Self.headAnchors[recipe.id] ?? (160, 95)
         let dx = anchor.0 - 160
         let dy = anchor.1 - 95
 

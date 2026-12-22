@@ -10,7 +10,7 @@ struct DressUpView: View {
     private var recipe: Recipe? { store.activeRecipe }
 
     var body: some View {
-        if store.discoveredRecipes.isEmpty {
+        if store.unlockedRecipes.isEmpty {
             NoCreaturesYetView(title: "Dress Up")
         } else {
             content

@@ -2,9 +2,13 @@ import Foundation
 import Observation
 
 private struct SaveData: Codable {
-    var version = 2
+    var version = 3
     var discovered: [String] = []
     var selected: String?
+    var legendaryID: String?
+    var trophyAwarded: Bool?
+    var pendingTrophyReveal: Bool?
+    var pendingLegendaryReveal: Bool?
     var outfits: [String: [String: String]] = [:]
     var sound = false
     var reduceMotion = false
@@ -20,6 +24,11 @@ final class GameStore {
     var soundOn = false { didSet { save() } }
     var reduceMotion = false { didSet { save() } }
     var bubblePops = 0
+    /// Separate from the 70 regular discoveries: one secret dragon per save, assigned once.
+    private(set) var legendaryID: String?
+    private(set) var trophyAwarded = false
+    private(set) var pendingTrophyReveal = false
+    private(set) var pendingLegendaryReveal = false
 
     private let catalogue = Catalogue.shared
     private let defaultsKey = "wacky.save.v1"
@@ -35,14 +44,63 @@ final class GameStore {
     func discover(_ id: String) -> Bool {
         guard catalogue.isPlayable(id), !discovered.contains(id) else { return false }
         discovered.append(id)
+        awardTrophyIfEarned()
         save()
         return true
     }
 
+    // MARK: Trophy and legendary
+
+    var legendary: Legendary? { Legendary.find(legendaryID) }
+
+    /// True for a regular discovered creature or the player's one chosen dragon. Everything locked is false.
+    func isUnlocked(_ id: String) -> Bool {
+        if let l = legendary, l.id == id { return true }
+        return discovered.contains(id) && catalogue.isPlayable(id)
+    }
+
+    /// Everything the player can play with and dress up.
+    var unlockedRecipes: [Recipe] { discoveredRecipes + (legendary.map { [$0.recipe] } ?? []) }
+
+    /// Awards the trophy exactly once, as soon as all 70 supported recipes are discovered.
+    private func awardTrophyIfEarned() {
+        guard !trophyAwarded, !catalogue.playable.isEmpty, featuredFound >= catalogue.playable.count else { return }
+        trophyAwarded = true
+        pendingTrophyReveal = true
+    }
+
+    func finishTrophyReveal() {
+        guard pendingTrophyReveal else { return }
+        pendingTrophyReveal = false
+        save()
+    }
+
+    /// Picks and saves the dragon on the first successful ritual; afterwards always returns the same one.
+    /// Returns nil (and reveals nothing) if the save could not be written.
+    func completeRitual() -> Legendary? {
+        guard trophyAwarded else { return nil }
+        if let existing = legendary { return existing }
+        guard let pick = Legendary.all.randomElement() else { return nil }
+        legendaryID = pick.id
+        pendingLegendaryReveal = true
+        if !commit() {
+    
+            pendingLegendaryReveal = false
+            return nil
+        }
+        return pick
+    }
+
+    func finishLegendaryReveal() {
+        guard pendingLegendaryReveal else { return }
+        pendingLegendaryReveal = false
+        save()
+    }
+
     /// The creature currently chosen for the playground and wardrobe. Always an unlocked one, or nil.
     var activeRecipe: Recipe? {
-        if let sel = selected, discovered.contains(sel), catalogue.isPlayable(sel) { return catalogue.recipes[sel] }
-        return discoveredRecipes.first
+        if let sel = selected, isUnlocked(sel) { return catalogue.anyRecipe(sel) }
+        return unlockedRecipes.first
     }
 
     /// Finished creatures the player has found.
@@ -80,6 +138,10 @@ final class GameStore {
     func resetAll() {
         discovered = []
         selected = nil
+        legendaryID = nil
+        trophyAwarded = false
+        pendingTrophyReveal = false
+        pendingLegendaryReveal = false
         outfits = [:]
         bubblePops = 0
         save()
@@ -93,17 +155,29 @@ final class GameStore {
         var seen = Set<String>()
         let list = s.discovered.filter { catalogue.recipes[$0] != nil && seen.insert($0).inserted }
         discovered = list
-        if let sel = s.selected, list.contains(sel), catalogue.isPlayable(sel) { selected = sel } else { selected = nil }
-        outfits = s.outfits.filter { catalogue.recipes[$0.key] != nil }
+        legendaryID = Legendary.find(s.legendaryID)?.id
+        trophyAwarded = s.trophyAwarded ?? false
+        pendingTrophyReveal = s.pendingTrophyReveal ?? false
+        pendingLegendaryReveal = (s.pendingLegendaryReveal ?? false) && legendaryID != nil
+        if let sel = s.selected, isUnlocked(sel) { selected = sel } else { selected = nil }
+        outfits = s.outfits.filter { catalogue.recipes[$0.key] != nil || Legendary.isLegendary($0.key) }
         soundOn = s.sound
         reduceMotion = s.reduceMotion
+        awardTrophyIfEarned()
+        if trophyAwarded != (s.trophyAwarded ?? false) { save() }
     }
 
-    private func save() {
-        let s = SaveData(discovered: discovered, selected: selected, outfits: outfits,
+    private func save() { _ = commit() }
+
+    /// Writes the whole save in one step and checks it can be read back.
+    @discardableResult
+    private func commit() -> Bool {
+        let s = SaveData(discovered: discovered, selected: selected, legendaryID: legendaryID,
+                         trophyAwarded: trophyAwarded, pendingTrophyReveal: pendingTrophyReveal,
+                         pendingLegendaryReveal: pendingLegendaryReveal, outfits: outfits,
                          sound: soundOn, reduceMotion: reduceMotion)
-        if let data = try? JSONEncoder().encode(s) {
-            UserDefaults.standard.set(data, forKey: defaultsKey)
-        }
+        guard let data = try? JSONEncoder().encode(s) else { return false }
+        UserDefaults.standard.set(data, forKey: defaultsKey)
+        return UserDefaults.standard.data(forKey: defaultsKey) == data
     }
 }
