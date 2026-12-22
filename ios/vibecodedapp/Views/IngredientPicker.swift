@@ -3,12 +3,16 @@ import SwiftUI
 struct IngredientPicker: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(GameStore.self) private var store
-    let blocked: String?
+    let allowed: Set<String>
     let onPick: (String) -> Void
 
-    @State private var group = Catalogue.groupOrder[0]
+    @State private var group = ""
     private let catalogue = Catalogue.shared
     private let columns = [GridItem(.adaptive(minimum: 96, maximum: 140), spacing: 10)]
+
+    private var groups: [String] {
+        Catalogue.groupOrder.filter { g in catalogue.ingredients(in: g).contains { allowed.contains($0.id) } }
+    }
 
     private static let chipColors: [Color] = [.wkSun, .wkGrape, .wkSky, .wkLime, .wkOrange, .wkMagenta, .wkSky, .wkLime]
 
@@ -24,7 +28,7 @@ struct IngredientPicker: View {
                 chips
                 ScrollView {
                     LazyVGrid(columns: columns, spacing: 10) {
-                        ForEach(catalogue.ingredients(in: group)) { ing in tile(ing) }
+                        ForEach(catalogue.ingredients(in: group).filter { allowed.contains($0.id) }) { ing in tile(ing) }
                     }
                     .padding(.horizontal, 16).padding(.top, 6).padding(.bottom, 24)
                 }
@@ -32,12 +36,13 @@ struct IngredientPicker: View {
             }
             .frame(maxWidth: 600)
         }
+        .onAppear { if group.isEmpty { group = groups.first ?? "" } }
     }
 
     private var chips: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
-                ForEach(Array(Catalogue.groupOrder.enumerated()), id: \.element) { index, g in
+                ForEach(Array(groups.enumerated()), id: \.element) { index, g in
                     Button {
                         Haptics.tap()
                         SoundPlayer.shared.play(.tap, enabled: store.soundOn)
@@ -47,7 +52,7 @@ struct IngredientPicker: View {
                             .font(WackyFont.game(15, relativeTo: .subheadline))
                             .foregroundStyle(group == g ? Color.wkOutline : .white)
                             .padding(.horizontal, 14).frame(minHeight: 44)
-                            .background(Capsule().fill(group == g ? Self.chipColors[index] : Color.wkViolet.opacity(0.85)))
+                            .background(Capsule().fill(group == g ? Self.chipColors[index % Self.chipColors.count] : Color.wkViolet.opacity(0.85)))
                             .overlay(Capsule().stroke(group == g ? Color.white : Color.wkGrape, lineWidth: 2.5))
                     }
                     .buttonStyle(PressableStyle())
@@ -61,9 +66,7 @@ struct IngredientPicker: View {
     }
 
     private func tile(_ ing: Ingredient) -> some View {
-        let isBlocked = ing.id == blocked
-        return Button {
-            guard !isBlocked else { Haptics.tap(); return }
+        Button {
             Haptics.pop()
             onPick(ing.id)
             dismiss()
@@ -77,16 +80,9 @@ struct IngredientPicker: View {
                         .padding(.bottom, 20).padding(.horizontal, 10)
                 }
             }
-            .opacity(isBlocked ? 0.4 : 1)
-            .overlay(alignment: .topTrailing) {
-                if isBlocked {
-                    Image(systemName: "checkmark.circle.fill").font(.title2)
-                        .foregroundStyle(Color.wkLime, Color.wkOutline).padding(6)
-                }
-            }
         }
         .buttonStyle(PressableStyle())
-        .accessibilityLabel(ing.name + (isBlocked ? ", already chosen" : ""))
+        .accessibilityLabel(ing.name)
         .accessibilityIdentifier("ingredient-" + ing.id)
     }
 }

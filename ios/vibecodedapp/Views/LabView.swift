@@ -14,7 +14,17 @@ struct LabView: View {
 
     private let catalogue = Catalogue.shared
 
-    private var canMix: Bool { slotA != nil && slotB != nil && slotA != slotB && !mixing }
+    private var canMix: Bool {
+        guard let a = slotA, let b = slotB, !mixing else { return false }
+        return catalogue.playableRecipe(a, b) != nil
+    }
+
+    /// Ingredients the player may choose for a slot: only those that make a finished creature.
+    private func allowed(forSlot index: Int) -> Set<String> {
+        let other = index == 0 ? slotB : slotA
+        if let other { return catalogue.mates(of: other) }
+        return catalogue.firstOptions
+    }
 
     var body: some View {
         ZStack {
@@ -35,7 +45,7 @@ struct LabView: View {
         }
         .toolbar(.hidden, for: .navigationBar)
         .fullScreenCover(item: Binding(get: { pickingSlot.map(SlotID.init) }, set: { pickingSlot = $0?.value })) { slot in
-            IngredientPicker(blocked: slot.value == 0 ? slotB : slotA) { picked in
+            IngredientPicker(allowed: allowed(forSlot: slot.value)) { picked in
                 if slot.value == 0 { slotA = picked } else { slotB = picked }
                 SoundPlayer.shared.play(.select, enabled: store.soundOn)
             }
@@ -138,13 +148,13 @@ struct LabView: View {
     // MARK: Actions
 
     private func applyPrefill() {
-        guard let prefill, slotA == nil, slotB == nil, let r = catalogue.recipes[prefill] else { return }
+        guard let prefill, slotA == nil, slotB == nil, let r = catalogue.recipes[prefill],
+              catalogue.isPlayable(r.id) else { return }
         slotA = r.a; slotB = r.b
     }
 
     private func surprise() {
-        let all = catalogue.allRecipes
-        guard let r = all.randomElement() else { return }
+        guard let r = catalogue.playable.randomElement() else { return }
         let flip = Bool.random()
         slotA = flip ? r.a : r.b
         slotB = flip ? r.b : r.a
@@ -153,7 +163,7 @@ struct LabView: View {
     }
 
     private func startMix() {
-        guard canMix, let a = slotA, let b = slotB, let recipe = catalogue.recipe(a, b) else { return }
+        guard canMix, let a = slotA, let b = slotB, let recipe = catalogue.playableRecipe(a, b) else { return }
         mixing = true
         mixProgress = 0
         SoundPlayer.shared.play(.mixStart, enabled: store.soundOn)

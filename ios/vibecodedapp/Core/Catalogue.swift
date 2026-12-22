@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 
 struct Ingredient: Identifiable, Hashable, Sendable, Decodable {
     let id: String
@@ -39,11 +40,30 @@ struct Catalogue: Sendable {
     let recipes: [String: Recipe]
     let featured: [Recipe]
     let allRecipes: [Recipe]
+    /// Recipes with finished, painted art. Only these can be mixed.
+    let playable: [Recipe]
+    let playableIDs: Set<String>
 
     var totalPairs: Int { allRecipes.count }
 
     static func key(_ a: String, _ b: String) -> String {
         a < b ? a + "__" + b : b + "__" + a
+    }
+
+    func isPlayable(_ id: String) -> Bool { playableIDs.contains(id) }
+
+    /// Ingredients that belong to at least one finished recipe.
+    var firstOptions: Set<String> { Set(playable.flatMap { [$0.a, $0.b] }) }
+
+    /// Ingredients that can be mixed with `first` into a finished recipe.
+    func mates(of first: String) -> Set<String> {
+        Set(playable.compactMap { r in r.a == first ? r.b : (r.b == first ? r.a : nil) })
+    }
+
+    /// The finished recipe for two ingredients, in either order.
+    func playableRecipe(_ a: String, _ b: String) -> Recipe? {
+        guard let r = recipe(a, b), playableIDs.contains(r.id) else { return nil }
+        return r
     }
 
     func ingredients(in group: String) -> [Ingredient] {
@@ -67,7 +87,7 @@ struct Catalogue: Sendable {
                 ?? Bundle.main.url(forResource: "catalogue", withExtension: "json", subdirectory: "Resources"),
               let data = try? Data(contentsOf: url),
               let file = try? JSONDecoder().decode(CatalogueFile.self, from: data) else {
-            ingredients = []; byId = [:]; recipes = [:]; featured = []; allRecipes = []
+            ingredients = []; byId = [:]; recipes = [:]; featured = []; allRecipes = []; playable = []; playableIDs = []
             return
         }
         let byId = Dictionary(uniqueKeysWithValues: file.ingredients.map { ($0.id, $0) })
@@ -95,6 +115,9 @@ struct Catalogue: Sendable {
         self.recipes = map
         self.featured = featuredList
         self.allRecipes = list
+        let ready = featuredList.filter { UIImage(named: "cr_special-" + $0.id) != nil }
+        self.playable = ready
+        self.playableIDs = Set(ready.map(\.id))
     }
 }
 

@@ -29,18 +29,18 @@ struct CollectionView: View {
     }
 
     private var summary: String {
-        "\(store.discovered.count) found  •  \(store.featuredFound) / \(catalogue.featured.count) special"
+        "\(store.featuredFound) / \(catalogue.playable.count) creatures found"
     }
 
     @ViewBuilder private var content: some View {
         switch tab {
-        case .found: creatureGrid(store.discoveredRecipes.reversed(), mystery: false)
-        case .special: creatureGrid(catalogue.featured, mystery: true)
+        case .found: creatureGrid(Array(store.discoveredRecipes.reversed()), mystery: false, legacy: store.legacyRecipes)
+        case .special: creatureGrid(catalogue.playable, mystery: true, legacy: [])
         case .book: recipeBook
         }
     }
 
-    private func creatureGrid(_ list: [Recipe], mystery: Bool) -> some View {
+    private func creatureGrid(_ list: [Recipe], mystery: Bool, legacy: [Recipe]) -> some View {
         ScrollView {
             LazyVGrid(columns: columns, spacing: 10) {
                 ForEach(list) { r in
@@ -54,7 +54,34 @@ struct CollectionView: View {
                 }
             }
             .padding(.horizontal, 38).padding(.vertical, 8)
+            if !legacy.isEmpty {
+                legacySection(legacy)
+            }
         }
+    }
+
+    private func legacySection(_ list: [Recipe]) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Waiting for a new picture")
+                .font(WackyFont.game(17, relativeTo: .headline)).foregroundStyle(.white)
+                .shadow(color: .wkOutline, radius: 2, y: 1)
+            ForEach(list) { r in
+                HStack(spacing: 8) {
+                    if let (x, y) = catalogue.parts(of: r.id) {
+                        Image(x.imageName).resizable().scaledToFit().frame(width: 34, height: 34)
+                        Image(y.imageName).resizable().scaledToFit().frame(width: 34, height: 34)
+                    }
+                    Text(r.name).font(WackyFont.game(15, relativeTo: .subheadline)).foregroundStyle(Color.wkOutline)
+                    Spacer()
+                    Image(systemName: "paintbrush.pointed.fill").foregroundStyle(Color.wkGrape)
+                }
+                .padding(.horizontal, 12).frame(minHeight: 48)
+                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.wkCream.opacity(0.92)))
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel(r.name + ", saved from before and waiting for a new picture")
+            }
+        }
+        .padding(.horizontal, 38).padding(.bottom, 20)
     }
 
     private var tabs: some View {
@@ -99,8 +126,8 @@ struct CollectionView: View {
 
     private var results: [Recipe] {
         let q = search.trimmingCharacters(in: .whitespaces).lowercased()
-        guard !q.isEmpty else { return catalogue.allRecipes }
-        return catalogue.allRecipes.filter { r in
+        guard !q.isEmpty else { return catalogue.playable }
+        return catalogue.playable.filter { r in
             r.name.lowercased().contains(q)
                 || (catalogue.byId[r.a]?.name.lowercased().contains(q) ?? false)
                 || (catalogue.byId[r.b]?.name.lowercased().contains(q) ?? false)

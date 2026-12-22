@@ -32,14 +32,17 @@ final class GameStore {
     /// Returns true when the creature is new to the collection.
     @discardableResult
     func discover(_ id: String) -> Bool {
-        guard catalogue.recipes[id] != nil, !discovered.contains(id) else { return false }
+        guard catalogue.isPlayable(id), !discovered.contains(id) else { return false }
         discovered.append(id)
         save()
         return true
     }
 
-    var discoveredRecipes: [Recipe] { discovered.compactMap { catalogue.recipes[$0] } }
-    var featuredFound: Int { catalogue.featured.filter { isDiscovered($0.id) }.count }
+    /// Finished creatures the player has found.
+    var discoveredRecipes: [Recipe] { discovered.compactMap { catalogue.recipes[$0] }.filter { catalogue.isPlayable($0.id) } }
+    /// Saved from an earlier version and still waiting for a painted redraw. Never deleted.
+    var legacyRecipes: [Recipe] { discovered.compactMap { catalogue.recipes[$0] }.filter { !catalogue.isPlayable($0.id) } }
+    var featuredFound: Int { catalogue.playable.filter { isDiscovered($0.id) }.count }
 
     // MARK: Outfits
 
@@ -84,7 +87,7 @@ final class GameStore {
         var list = s.discovered.filter { catalogue.recipes[$0] != nil && seen.insert($0).inserted }
         if !seen.contains(Catalogue.starterID) { list.insert(Catalogue.starterID, at: 0) }
         discovered = list
-        selected = list.contains(s.selected) ? s.selected : Catalogue.starterID
+        selected = (list.contains(s.selected) && catalogue.isPlayable(s.selected)) ? s.selected : Catalogue.starterID
         outfits = s.outfits.filter { catalogue.recipes[$0.key] != nil }
         soundOn = s.sound
         reduceMotion = s.reduceMotion
