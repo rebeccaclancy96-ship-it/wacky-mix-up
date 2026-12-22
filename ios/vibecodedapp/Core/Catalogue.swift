@@ -31,7 +31,6 @@ private struct CatalogueFile: Decodable {
 /// All game data. Built once from the bundled catalogue, no network involved.
 struct Catalogue: Sendable {
     static let shared = Catalogue()
-    static let starterID = "donut__penguin"
     static let groupOrder = ["Animals", "Wild Animals", "Dinosaurs", "Sea Creatures",
                              "Food & Treats", "Magical & Fantasy", "Objects & Chaos", "Bonus Buddies"]
 

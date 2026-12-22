@@ -18,19 +18,19 @@ struct CreatureStrip: View {
                             CreatureView(recipe: r, outfit: store.outfit(for: r.id), size: 60)
                                 .padding(6)
                                 .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                    .fill(store.selected == r.id ? Color.wkSun : Color.wkViolet.opacity(0.85)))
+                                    .fill(store.activeRecipe?.id == r.id ? Color.wkSun : Color.wkViolet.opacity(0.85)))
                                 .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                    .stroke(store.selected == r.id ? Color.white : Color.wkGrape, lineWidth: 3))
+                                    .stroke(store.activeRecipe?.id == r.id ? Color.white : Color.wkGrape, lineWidth: 3))
                         }
                         .buttonStyle(PressableStyle())
                         .id(r.id)
                         .accessibilityLabel(r.name)
-                        .accessibilityAddTraits(store.selected == r.id ? [.isSelected] : [])
+                        .accessibilityAddTraits(store.activeRecipe?.id == r.id ? [.isSelected] : [])
                     }
                 }
                 .padding(.horizontal, 16).padding(.vertical, 4)
             }
-            .onAppear { proxy.scrollTo(store.selected, anchor: .center) }
+            .onAppear { if let id = store.activeRecipe?.id { proxy.scrollTo(id, anchor: .center) } }
         }
         .frame(height: 84)
     }
@@ -73,9 +73,17 @@ struct PlaygroundView: View {
     private let foods = ["banana", "pizza", "donut", "strawberry"]
     private let bubbleColors: [Color] = [.wkSky, .wkMagenta, .wkSun, .wkLime, .wkGrape, .wkOrange]
 
-    private var recipe: Recipe? { catalogue.recipes[store.selected] ?? catalogue.recipes[Catalogue.starterID] }
+    private var recipe: Recipe? { store.activeRecipe }
 
     var body: some View {
+        if store.discoveredRecipes.isEmpty {
+            NoCreaturesYetView(title: "Playground")
+        } else {
+            content
+        }
+    }
+
+    private var content: some View {
         ZStack {
             ScreenBackground(name: "ingredients", tint: Color(hex: 0x1D6B3A))
             VStack(spacing: 6) {

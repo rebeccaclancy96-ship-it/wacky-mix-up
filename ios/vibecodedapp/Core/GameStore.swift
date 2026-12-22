@@ -2,9 +2,9 @@ import Foundation
 import Observation
 
 private struct SaveData: Codable {
-    var version = 1
+    var version = 2
     var discovered: [String] = []
-    var selected: String = Catalogue.starterID
+    var selected: String?
     var outfits: [String: [String: String]] = [:]
     var sound = false
     var reduceMotion = false
@@ -13,8 +13,9 @@ private struct SaveData: Codable {
 @MainActor
 @Observable
 final class GameStore {
-    private(set) var discovered: [String] = [Catalogue.starterID]
-    var selected: String = Catalogue.starterID { didSet { save() } }
+    /// The one shared discovery list. Empty for a brand-new player; nothing is ever unlocked by viewing.
+    private(set) var discovered: [String] = []
+    var selected: String? { didSet { save() } }
     private(set) var outfits: [String: [String: String]] = [:]
     var soundOn = false { didSet { save() } }
     var reduceMotion = false { didSet { save() } }
@@ -36,6 +37,12 @@ final class GameStore {
         discovered.append(id)
         save()
         return true
+    }
+
+    /// The creature currently chosen for the playground and wardrobe. Always an unlocked one, or nil.
+    var activeRecipe: Recipe? {
+        if let sel = selected, discovered.contains(sel), catalogue.isPlayable(sel) { return catalogue.recipes[sel] }
+        return discoveredRecipes.first
     }
 
     /// Finished creatures the player has found.
@@ -71,8 +78,8 @@ final class GameStore {
     }
 
     func resetAll() {
-        discovered = [Catalogue.starterID]
-        selected = Catalogue.starterID
+        discovered = []
+        selected = nil
         outfits = [:]
         bubblePops = 0
         save()
@@ -84,10 +91,9 @@ final class GameStore {
         guard let data = UserDefaults.standard.data(forKey: defaultsKey),
               let s = try? JSONDecoder().decode(SaveData.self, from: data) else { return }
         var seen = Set<String>()
-        var list = s.discovered.filter { catalogue.recipes[$0] != nil && seen.insert($0).inserted }
-        if !seen.contains(Catalogue.starterID) { list.insert(Catalogue.starterID, at: 0) }
+        let list = s.discovered.filter { catalogue.recipes[$0] != nil && seen.insert($0).inserted }
         discovered = list
-        selected = (list.contains(s.selected) && catalogue.isPlayable(s.selected)) ? s.selected : Catalogue.starterID
+        if let sel = s.selected, list.contains(sel), catalogue.isPlayable(sel) { selected = sel } else { selected = nil }
         outfits = s.outfits.filter { catalogue.recipes[$0.key] != nil }
         soundOn = s.sound
         reduceMotion = s.reduceMotion

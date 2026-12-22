@@ -15,7 +15,7 @@ struct RevealView: View {
             ScreenBackground(name: "collection")
             if let r = catalogue.recipes[recipeID] {
                 VStack(spacing: 10) {
-                    OutlinedText(text: isNew ? "You've made a new creature!" : "Look who's back!",
+                    OutlinedText(text: isNew ? "New Creature Discovered!" : "Look who's back!",
                                  size: 28, fill: .wkSun, width: 3)
                         .padding(.top, 8)
                     ZStack {
@@ -37,6 +37,7 @@ struct RevealView: View {
                 .frame(maxWidth: 560)
             }
         }
+        .overlay { if isNew { ConfettiView(calm: store.reduceMotion).ignoresSafeArea() } }
         .toolbar(.hidden, for: .navigationBar)
         .onAppear {
             withAnimation(store.reduceMotion ? .easeOut(duration: 0.2) : .spring(response: 0.6, dampingFraction: 0.55)) {
@@ -78,7 +79,7 @@ struct RevealView: View {
     private func actions(_ r: Recipe) -> some View {
         VStack(spacing: 8) {
             HStack(spacing: 10) {
-                WackyButton(title: "Mix Another!", plate: "lime", icon: "again", height: 62, textSize: 19) { nav.pop() }
+                WackyButton(title: "Mix Again", plate: "lime", icon: "again", height: 62, textSize: 19) { nav.pop() }
                     .accessibilityIdentifier("mix-another-button")
                 WackyButton(title: "Play with Me", plate: "blue", icon: "playground", height: 62, textSize: 19) {
                     store.selected = r.id

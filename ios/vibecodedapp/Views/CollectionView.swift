@@ -3,13 +3,11 @@ import SwiftUI
 struct CollectionView: View {
     @Environment(GameStore.self) private var store
     @Environment(Navigator.self) private var nav
-
-    private enum Tab: String, CaseIterable { case found = "Discovered", special = "Special 70", book = "Recipe Book" }
-    @State private var tab: Tab = .found
-    @State private var search = ""
-    @State private var bookLimit = 60
     private let catalogue = Catalogue.shared
     private let columns = [GridItem(.adaptive(minimum: 100, maximum: 150), spacing: 10)]
+
+    private var found: Int { store.featuredFound }
+    private var total: Int { catalogue.playable.count }
 
     var body: some View {
         ZStack {
@@ -17,92 +15,48 @@ struct CollectionView: View {
             VStack(spacing: 8) {
                 HStack { BackButton { nav.pop() }; Spacer() }
                 WoodenSign(title: "My Creatures", width: 230, size: 24)
-                Text(summary).font(WackyFont.game(16, relativeTo: .subheadline)).foregroundStyle(.white)
-                    .shadow(color: .wkOutline, radius: 2, y: 1)
-                    .accessibilityIdentifier("discovered-count")
-                tabs
-                content
+                progress
+                ScrollView {
+                    LazyVGrid(columns: columns, spacing: 10) {
+                        ForEach(catalogue.playable) { r in
+                            if store.isDiscovered(r.id) {
+                                Button { nav.push(.detail(id: r.id)) } label: { card(r) }
+                                    .buttonStyle(PressableStyle())
+                                    .accessibilityLabel(r.name)
+                                    .accessibilityIdentifier("creature-" + r.id)
+                            } else {
+                                MysteryTile()
+                                    .accessibilityLabel("Mystery creature \(r.featuredNumber ?? 0), not discovered yet")
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 38).padding(.vertical, 8)
+                    if !store.legacyRecipes.isEmpty { legacySection(store.legacyRecipes) }
+                }
             }
             .frame(maxWidth: 600)
         }
         .toolbar(.hidden, for: .navigationBar)
     }
 
-    private var summary: String {
-        "\(store.featuredFound) / \(catalogue.playable.count) creatures found"
-    }
-
-    @ViewBuilder private var content: some View {
-        switch tab {
-        case .found: creatureGrid(Array(store.discoveredRecipes.reversed()), mystery: false, legacy: store.legacyRecipes)
-        case .special: creatureGrid(catalogue.playable, mystery: true, legacy: [])
-        case .book: recipeBook
-        }
-    }
-
-    private func creatureGrid(_ list: [Recipe], mystery: Bool, legacy: [Recipe]) -> some View {
-        ScrollView {
-            LazyVGrid(columns: columns, spacing: 10) {
-                ForEach(list) { r in
-                    if store.isDiscovered(r.id) {
-                        Button { nav.push(.detail(id: r.id)) } label: { card(r) }
-                            .buttonStyle(PressableStyle())
-                            .accessibilityLabel(r.name)
-                    } else if mystery {
-                        MysteryTile().accessibilityLabel("Special creature number \(r.featuredNumber ?? 0), not found yet")
-                    }
-                }
-            }
-            .padding(.horizontal, 38).padding(.vertical, 8)
-            if !legacy.isEmpty {
-                legacySection(legacy)
-            }
-        }
-    }
-
-    private func legacySection(_ list: [Recipe]) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Waiting for a new picture")
-                .font(WackyFont.game(17, relativeTo: .headline)).foregroundStyle(.white)
+    private var progress: some View {
+        VStack(spacing: 6) {
+            Text("\(found) of \(total) creatures discovered!")
+                .font(WackyFont.game(19, relativeTo: .headline)).foregroundStyle(.white)
                 .shadow(color: .wkOutline, radius: 2, y: 1)
-            ForEach(list) { r in
-                HStack(spacing: 8) {
-                    if let (x, y) = catalogue.parts(of: r.id) {
-                        Image(x.imageName).resizable().scaledToFit().frame(width: 34, height: 34)
-                        Image(y.imageName).resizable().scaledToFit().frame(width: 34, height: 34)
+                .accessibilityIdentifier("discovered-count")
+            Capsule().fill(Color.wkNight.opacity(0.7)).frame(height: 12)
+                .overlay(alignment: .leading) {
+                    GeometryReader { geo in
+                        Capsule().fill(LinearGradient(colors: [.wkLime, .wkSun], startPoint: .leading, endPoint: .trailing))
+                            .frame(width: geo.size.width * CGFloat(found) / CGFloat(max(total, 1)))
+                            .animation(.spring, value: found)
                     }
-                    Text(r.name).font(WackyFont.game(15, relativeTo: .subheadline)).foregroundStyle(Color.wkOutline)
-                    Spacer()
-                    Image(systemName: "paintbrush.pointed.fill").foregroundStyle(Color.wkGrape)
                 }
-                .padding(.horizontal, 12).frame(minHeight: 48)
-                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.wkCream.opacity(0.92)))
-                .accessibilityElement(children: .combine)
-                .accessibilityLabel(r.name + ", saved from before and waiting for a new picture")
-            }
+                .overlay(Capsule().stroke(Color.wkOutline, lineWidth: 2))
+                .padding(.horizontal, 70)
+                .accessibilityHidden(true)
         }
-        .padding(.horizontal, 38).padding(.bottom, 20)
-    }
-
-    private var tabs: some View {
-        HStack(spacing: 6) {
-            ForEach(Tab.allCases, id: \.self) { t in
-                Button {
-                    Haptics.tap()
-                    withAnimation(.snappy) { tab = t }
-                } label: {
-                    Text(t.rawValue).font(WackyFont.game(14, relativeTo: .subheadline))
-                        .foregroundStyle(tab == t ? Color.wkOutline : .white)
-                        .lineLimit(1).minimumScaleFactor(0.7)
-                        .frame(maxWidth: .infinity, minHeight: 40)
-                        .background(Capsule().fill(tab == t ? Color.wkSun : Color.wkViolet.opacity(0.85)))
-                        .overlay(Capsule().stroke(tab == t ? Color.white : Color.wkGrape, lineWidth: 2.5))
-                }
-                .buttonStyle(PressableStyle())
-                .accessibilityAddTraits(tab == t ? [.isSelected] : [])
-            }
-        }
-        .padding(.horizontal, 40)
     }
 
     private func card(_ r: Recipe) -> some View {
@@ -115,79 +69,25 @@ struct CollectionView: View {
             }
             .padding(.top, 8).padding(.bottom, 12)
         }
-        .overlay(alignment: .topTrailing) {
-            if store.selected == r.id {
-                Image(systemName: "star.circle.fill").font(.title3).foregroundStyle(Color.wkSun, Color.wkOutline).padding(8)
-            }
-        }
     }
 
-    // MARK: Recipe book
-
-    private var results: [Recipe] {
-        let q = search.trimmingCharacters(in: .whitespaces).lowercased()
-        guard !q.isEmpty else { return catalogue.playable }
-        return catalogue.playable.filter { r in
-            r.name.lowercased().contains(q)
-                || (catalogue.byId[r.a]?.name.lowercased().contains(q) ?? false)
-                || (catalogue.byId[r.b]?.name.lowercased().contains(q) ?? false)
-        }
-    }
-
-    private var recipeBook: some View {
-        let list = results
-        return VStack(spacing: 6) {
-            HStack {
-                Image(systemName: "magnifyingglass").foregroundStyle(Color.wkGrape)
-                TextField("Search ingredients or names", text: $search)
-                    .font(WackyFont.game(17, relativeTo: .body)).foregroundStyle(Color.wkOutline)
-                    .submitLabel(.search).autocorrectionDisabled()
-                    .onChange(of: search) { bookLimit = 60 }
-            }
-            .padding(12).background(Capsule().fill(Color.wkCream))
-            .overlay(Capsule().stroke(Color.wkSun, lineWidth: 3))
-            .padding(.horizontal, 40)
-            Text("\(list.count) recipes — tap one to load it into the lab")
-                .font(.caption).foregroundStyle(.white.opacity(0.85))
-            ScrollView {
-                LazyVStack(spacing: 6) {
-                    ForEach(list.prefix(bookLimit)) { r in
-                        bookRow(r).onAppear {
-                            if r.id == list.prefix(bookLimit).last?.id, bookLimit < list.count { bookLimit += 60 }
-                        }
-                    }
+    private func legacySection(_ list: [Recipe]) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Waiting for a new picture")
+                .font(WackyFont.game(17, relativeTo: .headline)).foregroundStyle(.white)
+                .shadow(color: .wkOutline, radius: 2, y: 1)
+            ForEach(list) { r in
+                HStack(spacing: 8) {
+                    Text(r.name).font(WackyFont.game(15, relativeTo: .subheadline)).foregroundStyle(Color.wkOutline)
+                    Spacer()
+                    Image(systemName: "paintbrush.pointed.fill").foregroundStyle(Color.wkGrape)
                 }
-                .padding(.horizontal, 40).padding(.bottom, 20)
+                .padding(.horizontal, 12).frame(minHeight: 48)
+                .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Color.wkCream.opacity(0.92)))
+                .accessibilityElement(children: .combine)
             }
         }
-    }
-
-    private func bookRow(_ r: Recipe) -> some View {
-        Button { nav.push(.lab(prefill: r.id)) } label: {
-            HStack(spacing: 8) {
-                if let (x, y) = catalogue.parts(of: r.id) {
-                    Image(x.imageName).resizable().scaledToFit().frame(width: 42, height: 42)
-                    Text("+").font(WackyFont.game(18)).foregroundStyle(Color.wkGrape)
-                    Image(y.imageName).resizable().scaledToFit().frame(width: 42, height: 42)
-                }
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(store.isDiscovered(r.id) ? r.name : "???")
-                        .font(WackyFont.game(16, relativeTo: .headline)).foregroundStyle(Color.wkOutline)
-                    if let (x, y) = catalogue.parts(of: r.id) {
-                        Text("\(x.name) + \(y.name)").font(.caption).foregroundStyle(Color.wkViolet)
-                    }
-                }
-                Spacer()
-                if store.isDiscovered(r.id) {
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.wkLime, Color.wkOutline)
-                }
-            }
-            .padding(.horizontal, 12).frame(minHeight: 56)
-            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Color.wkCream))
-            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Color.wkGrape.opacity(0.6), lineWidth: 2))
-        }
-        .buttonStyle(PressableStyle())
-        .accessibilityElement(children: .combine)
+        .padding(.horizontal, 38).padding(.bottom, 20)
     }
 }
 

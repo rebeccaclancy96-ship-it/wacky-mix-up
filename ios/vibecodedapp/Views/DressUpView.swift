@@ -7,9 +7,17 @@ struct DressUpView: View {
     private let catalogue = Catalogue.shared
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 8), count: 4)
 
-    private var recipe: Recipe? { catalogue.recipes[store.selected] ?? catalogue.recipes[Catalogue.starterID] }
+    private var recipe: Recipe? { store.activeRecipe }
 
     var body: some View {
+        if store.discoveredRecipes.isEmpty {
+            NoCreaturesYetView(title: "Dress Up")
+        } else {
+            content
+        }
+    }
+
+    private var content: some View {
         ZStack {
             ScreenBackground(name: "ingredients", tint: Color(hex: 0x4A1D6B))
             VStack(spacing: 6) {

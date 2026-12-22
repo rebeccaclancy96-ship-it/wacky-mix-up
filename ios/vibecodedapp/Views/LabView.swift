@@ -176,7 +176,7 @@ struct LabView: View {
             let isNew = store.discover(recipe.id)
             store.selected = recipe.id
             mixing = false
-            SoundPlayer.shared.play(.reveal, enabled: store.soundOn)
+            SoundPlayer.shared.play(isNew ? .reward : .reveal, enabled: store.soundOn)
             Haptics.celebrate()
             nav.push(.reveal(id: recipe.id, isNew: isNew))
             // Fresh lab when the player comes back to mix again.
