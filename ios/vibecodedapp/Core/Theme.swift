@@ -23,14 +23,17 @@ extension Color {
 
 enum WackyFont {
     static func register() {
-        guard let url = Bundle.main.url(forResource: "Nunito_700Bold", withExtension: "ttf")
-                ?? Bundle.main.url(forResource: "Nunito_700Bold", withExtension: "ttf", subdirectory: "Resources")
-        else { return }
-        CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+        for name in ["LilitaOne-Regular", "Nunito_700Bold"] {
+            guard let url = Bundle.main.url(forResource: name, withExtension: "ttf")
+                    ?? Bundle.main.url(forResource: name, withExtension: "ttf", subdirectory: "Resources")
+            else { continue }
+            CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+        }
     }
 
+    /// Chunky display lettering used for every title, button and caption.
     static func game(_ size: CGFloat, relativeTo style: Font.TextStyle = .body) -> Font {
-        .custom("Nunito-Bold", size: size, relativeTo: style)
+        .custom("LilitaOne", size: size, relativeTo: style)
     }
 }
 

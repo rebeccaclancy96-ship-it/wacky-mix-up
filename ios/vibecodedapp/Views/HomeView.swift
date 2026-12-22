@@ -9,90 +9,165 @@ struct HomeView: View {
     var body: some View {
         GeometryReader { geo in
             let w = min(geo.size.width, 560)
-            ZStack {
-                Color.wkNight.ignoresSafeArea()
-                Image("home_background").resizable().scaledToFill()
-                    .frame(width: geo.size.width, height: geo.size.height)
-                    .clipped().ignoresSafeArea()
-                    .accessibilityHidden(true)
-                LinearGradient(colors: [.clear, .wkNight.opacity(0.55)], startPoint: .center, endPoint: .bottom)
-                    .ignoresSafeArea()
+            let h = geo.size.height
+            ZStack(alignment: .top) {
+                // Characters and machine, large and overlapping like the reference artwork.
+                stage(w: w, h: h)
 
                 VStack(spacing: 0) {
                     Image("home_logo").resizable().scaledToFit()
-                        .frame(width: w * 0.78)
+                        .frame(width: w * 0.94)
                         .scaleEffect(appeared ? 1 : 0.6)
                         .opacity(appeared ? 1 : 0)
                         .accessibilityLabel("Wacky Mix-Up! Kids Edition")
-                    OutlinedText(text: "Mix it! Make it! Get Wacky!", size: 21, fill: .wkSun, width: 2.5)
-                        .padding(.top, -4)
-                    stage(width: w)
-                    Spacer(minLength: 6)
-                    controls(width: w)
+                    tagline(w: w)
+                    Spacer(minLength: 0)
+                    controls(w: w, h: h)
                 }
                 .frame(maxWidth: w)
-                .padding(.bottom, 8)
+
+                HStack {
+                    cornerButton("questionmark", "How to Play") { nav.push(.howToPlay) }
+                    Spacer()
+                    cornerButton("gearshape.fill", "Settings") { nav.push(.settings) }
+                }
+                .padding(.horizontal, 12)
+                .frame(maxWidth: w)
             }
+            .frame(maxWidth: .infinity)
+        }
+        .background {
+            GeometryReader { bg in
+                Image("home_background").resizable().scaledToFill()
+                    .frame(width: bg.size.width, height: bg.size.height)
+                    .clipped()
+            }
+            .background(Color.wkNight)
+            .ignoresSafeArea()
+            .accessibilityHidden(true)
         }
         .toolbar(.hidden, for: .navigationBar)
         .onAppear {
             withAnimation(.spring(response: 0.7, dampingFraction: 0.6)) { appeared = true }
             if !store.reduceMotion {
-                withAnimation(.easeInOut(duration: 1.6).repeatForever(autoreverses: true)) { bob = true }
+                withAnimation(.easeInOut(duration: 1.7).repeatForever(autoreverses: true)) { bob = true }
             }
         }
     }
 
-    private func stage(width w: CGFloat) -> some View {
+    // MARK: Pieces
+
+    private func tagline(w: CGFloat) -> some View {
         ZStack {
-            Image("home_machine").resizable().scaledToFit()
-                .frame(width: w * 0.5)
-                .offset(y: w * 0.1)
-                .accessibilityHidden(true)
-            Image("home_explorer").resizable().scaledToFit()
-                .frame(width: w * 0.46)
-                .offset(x: -w * 0.27, y: bob ? w * 0.05 : w * 0.07)
-                .accessibilityLabel("The explorer")
-            Image("home_dinosaur").resizable().scaledToFit()
-                .frame(width: w * 0.4)
-                .offset(x: w * 0.29, y: bob ? w * 0.07 : w * 0.05)
-                .accessibilityLabel("The purple dinosaur")
+            Image("frame_wooden-sign").resizable().scaledToFit().frame(width: w * 0.66)
+            VStack(spacing: -4) {
+                OutlinedText(text: "Mix it! Make it!", size: w * 0.052, fill: .white, width: 2.5, lines: 1)
+                OutlinedText(text: "Get Wacky!", size: w * 0.06, fill: .wkSun, width: 2.5, lines: 1)
+            }
+            .offset(y: 2)
         }
-        .frame(height: w * 0.62)
-        .frame(maxWidth: .infinity)
+        .padding(.top, -w * 0.05)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Mix it! Make it! Get Wacky!")
     }
 
-    private func controls(width w: CGFloat) -> some View {
-        VStack(spacing: 10) {
-            WackyButton(title: "Let's Play!", plate: "yellow", icon: "play", height: 74, textSize: 30) {
+    private func stage(w: CGFloat, h: CGFloat) -> some View {
+        let centerY = h * 0.52
+        return ZStack {
+            Image("home_machine").resizable().scaledToFit()
+                .frame(width: w * 0.74)
+                .position(x: w / 2, y: centerY - 5)
+                .accessibilityHidden(true)
+            Image("home_explorer").resizable().scaledToFit()
+                .frame(width: w * 0.6)
+                .position(x: w * 0.2, y: centerY + 48 + (bob ? 4 : -2))
+                .accessibilityLabel("The explorer")
+            Image("home_dinosaur").resizable().scaledToFit()
+                .frame(width: w * 0.5)
+                .position(x: w * 0.82, y: centerY + 66 + (bob ? -3 : 3))
+                .accessibilityLabel("The purple dinosaur")
+        }
+        .frame(width: w, height: h)
+    }
+
+    private func controls(w: CGFloat, h: CGFloat) -> some View {
+        VStack(spacing: 14) {
+            WackyButton(title: "LET'S PLAY!", plate: "yellow", icon: "play", height: min(92, h * 0.105), textSize: 42) {
                 nav.push(.lab(prefill: nil))
             }
             .accessibilityIdentifier("lets-play-button")
-            .padding(.horizontal, 28)
+            .padding(.horizontal, 20)
 
-            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 8) {
-                WackyButton(title: "My Creatures", plate: "purple", icon: "collection", height: 58, textSize: 18) {
-                    nav.push(.collection)
-                }
-                WackyButton(title: "Mix-Up Lab", plate: "lime", icon: "lab", height: 58, textSize: 18) {
-                    nav.push(.lab(prefill: nil))
-                }
-                WackyButton(title: "Dress Up", plate: "pink", icon: "dress-up", height: 58, textSize: 18) {
-                    nav.push(.dressUp)
-                }
-                WackyButton(title: "Playground", plate: "blue", icon: "playground", height: 58, textSize: 18) {
-                    nav.push(.playground)
-                }
+            HStack(spacing: 8) {
+                HomeTile(title: "MY\nCREATURES", icon: "collection", top: 0xC25BFF, bottom: 0x7A2BC0) { nav.push(.collection) }
+                    .accessibilityIdentifier("tile-my-creatures")
+                HomeTile(title: "MIX-UP\nLAB", icon: "lab", top: 0x8CEB3C, bottom: 0x3DAA1A) { nav.push(.lab(prefill: nil)) }
+                HomeTile(title: "DRESS\nUP", icon: "dress-up", top: 0xFF6FCB, bottom: 0xD01C8E) { nav.push(.dressUp) }
+                HomeTile(title: "PLAY-\nGROUND", icon: "playground", top: 0x55B8FF, bottom: 0x1C6FD6) { nav.push(.playground) }
             }
-            .padding(.horizontal, 18)
-
-            HStack(spacing: 10) {
-                WackyButton(title: "How to Play", plate: "teal", height: 46, textSize: 16) { nav.push(.howToPlay) }
-                WackyButton(title: "Settings", plate: "midnight", icon: "settings", height: 46, textSize: 16) {
-                    nav.push(.settings)
-                }
-            }
-            .padding(.horizontal, 40)
+            .padding(.horizontal, 14)
         }
+        .padding(.bottom, 12)
+    }
+
+    private func cornerButton(_ symbol: String, _ label: String, _ act: @escaping () -> Void) -> some View {
+        Button {
+            Haptics.tap()
+            SoundPlayer.shared.play(.tap, enabled: store.soundOn)
+            act()
+        } label: {
+            Image(systemName: symbol).font(.system(size: 20, weight: .black))
+                .foregroundStyle(.white)
+                .frame(width: 46, height: 46)
+                .background(Circle().fill(Color.wkViolet.opacity(0.92)))
+                .overlay(Circle().stroke(Color.wkSun, lineWidth: 3))
+                .shadow(color: .black.opacity(0.35), radius: 3, y: 2)
+        }
+        .buttonStyle(PressableStyle())
+        .frame(minWidth: 52, minHeight: 52)
+        .accessibilityLabel(label)
+        .accessibilityIdentifier("corner-" + label.lowercased().replacingOccurrences(of: " ", with: "-"))
+    }
+}
+
+/// Tall glossy tile with an icon and a two-line outlined label, as in the key art.
+struct HomeTile: View {
+    @Environment(GameStore.self) private var store
+    let title: String
+    let icon: String
+    let top: UInt32
+    let bottom: UInt32
+    let action: () -> Void
+
+    var body: some View {
+        Button {
+            Haptics.tap()
+            SoundPlayer.shared.play(.tap, enabled: store.soundOn)
+            action()
+        } label: {
+            VStack(spacing: 0) {
+                Image("icon_" + icon).resizable().scaledToFit().frame(height: 52)
+                    .shadow(color: .black.opacity(0.3), radius: 2, y: 2)
+                OutlinedText(text: title, size: 15, width: 2, lines: 2)
+                    .frame(maxWidth: .infinity)
+            }
+            .padding(.top, 8).padding(.bottom, 4)
+            .frame(maxWidth: .infinity, minHeight: 104)
+            .background(
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .fill(LinearGradient(colors: [Color(hex: top), Color(hex: bottom)], startPoint: .top, endPoint: .bottom))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .stroke(Color.wkOutline, lineWidth: 4)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .stroke(Color.white.opacity(0.45), lineWidth: 2).padding(4)
+            )
+            .shadow(color: .black.opacity(0.35), radius: 3, y: 3)
+        }
+        .buttonStyle(PressableStyle())
+        .accessibilityLabel(title.replacingOccurrences(of: "\n", with: " ").replacingOccurrences(of: "-", with: "").capitalized)
     }
 }
