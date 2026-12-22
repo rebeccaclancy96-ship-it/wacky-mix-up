@@ -15,8 +15,10 @@ struct HomeView: View {
                 stage(w: w, h: h)
 
                 VStack(spacing: 0) {
+                    companyBadge(w: w)
                     Image("home_logo").resizable().scaledToFit()
-                        .frame(width: w * 0.94)
+                        .frame(width: w * 0.88)
+                        .padding(.top, -6)
                         .scaleEffect(appeared ? 1 : 0.6)
                         .opacity(appeared ? 1 : 0)
                         .accessibilityLabel("Wacky Mix-Up! Kids Edition")
@@ -56,6 +58,19 @@ struct HomeView: View {
     }
 
     // MARK: Pieces
+
+    private func companyBadge(w: CGFloat) -> some View {
+        Text("OFFTHEGRID GAMES\u{2122}")
+            .font(WackyFont.game(w * 0.047, relativeTo: .headline))
+            .foregroundStyle(.white)
+            .tracking(0.5)
+            .padding(.horizontal, 22).padding(.vertical, 5)
+            .background(Capsule().fill(Color.wkNight))
+            .overlay(Capsule().stroke(Color.wkGrape, lineWidth: 3))
+            .shadow(color: .black.opacity(0.35), radius: 3, y: 2)
+            .accessibilityLabel("OffTheGrid Games")
+            .accessibilityAddTraits(.isStaticText)
+    }
 
     private func tagline(w: CGFloat) -> some View {
         ZStack {
