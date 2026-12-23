@@ -1,0 +1,42 @@
+# Media
+
+Wacky Mix-Up App Store kit (made 2026-12-23).
+
+- wacky-store-kit.zip: https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/T9Tqy6Y-2aE.zip
+- screenshots/01-home.png: https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/03UAEfstYWg.png
+- screenshots/02-how-to-play.png: https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/_p_VU0tmgDY.png
+- screenshots/03-collection-empty-mystery-cards.png: https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/w0jtPYL_kos.png
+- screenshots/04-playground-first-creature-prompt.png: https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/Uj9gOUWYuhM.png
+- screenshots/05-wacky-laboratory.png: https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/uffh6xjSWa4.png
+- screenshots/06-pick-ingredients-animals.png: https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/scxTwT8TO4g.png
+- screenshots/07-pick-ingredients-sea-creatures.png: https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/sUCr_UUHKTE.png
+- screenshots/08-pick-second-ingredient-only-valid-mates.png: https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/Zg9z7FSfZRM.png
+- screenshots/09-lab-ready-to-mix.png: https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/syf53hTGQ-w.png
+- screenshots/10-mixing-animation.png: https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/5NgEp6l8dw0.png
+- screenshots/11-new-creature-discovered.png: https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/Ez1oNy3d4SA.png
+- screenshots/12-playground.png: https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/G0frgHNFUV4.png
+- screenshots/13-playground-bubbles.png: https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/JIBl26n3WJA.png
+- screenshots/14-dress-up-wardrobe.png: https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/y9YTGzdzMuw.png
+- screenshots/15-dress-up-outfit.png: https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/qCFEfYSqj6U.png
+- screenshots/16-collection-first-creature.png: https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/X2Bu06eNWxw.png
+- screenshots/17-creature-details.png: https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/pNaijwXK1T0.png
+- screenshots/18-settings.png: https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/qmOfcFrvzs8.png
+- screenshots/19-collection-69-of-70.png: https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/eyOOvU2eO8c.png
+- screenshots/20-final-creature-discovered.png: https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/EQ3Q9hveRpA.png
+- screenshots/21-trophy-reveal-golden-laboratory.png: https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/B1J1Fm6MbiU.png
+- screenshots/22-legendary-laboratory.png: https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/WtH8_MqiDJs.png
+- screenshots/23-legendary-pick-magic-ingredient.png: https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/6ZS2Cni9JAw.png
+- screenshots/24-legendary-ready-rainbow-star-cloud.png: https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/mMikZv-l2io.png
+- screenshots/25-legendary-ritual-animation.png: https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/D0MNPpq6paw.png
+- screenshots/26-legendary-dragon-reveal.png: https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/KEYPsJyVCk4.png
+- screenshots/27-playground-legendary-dragon.png: https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/DL79IbRwFWc.png
+- screenshots/28-dress-up-legendary-dragon.png: https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/lTGIFProLYw.png
+- screenshots/29-collection-complete-70-of-70-trophy.png: https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/08HnZhBG3ao.png
+- screenshots/30-collection-legendary-bonus.png: https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/YP5LpLIINp8.png
+- screenshots/31-home-final-build.png: https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/a_2TPr1YWQE.png
+- recordings/01-mix-penguin-donut-discovery.mp4: https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/MRGq4hUYlI4.mp4
+- recordings/02-playground-dance-bounce-tickle-bubbles-nap.mp4: https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/zdgDoJT51Bw.mp4
+- recordings/03-dress-up-crown-shades-wings-wand.mp4: https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/MAjzhKRWb0M.mp4
+- recordings/04-final-creature-trophy-and-legendary-ritual.mp4: https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/gMWEVNZtxtU.mp4
+- recordings/05-legendary-dragon-playground.mp4: https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/swqEiF0N8HE.mp4
+- app-icon/wacky-mix-up-icon-1024.png: https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/5u9TMYJAnuY.png
