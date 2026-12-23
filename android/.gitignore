@@ -1,0 +1,30 @@
+# Gradle and Android build output
+.gradle/
+.kotlin/
+/build/
+/app/build/
+local.properties
+/captures/
+/app/captures/
+.externalNativeBuild/
+.cxx/
+
+# IDE
+.idea/
+*.iml
+
+# macOS
+.DS_Store
+
+# Managed env file (written by Vibecode)
+.env.managed
+# local env files
+.env*.local
+
+# Signing material never lives in the project
+*.jks
+*.keystore
+
+# logs
+gradle-build.log
+android.log

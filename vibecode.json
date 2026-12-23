@@ -13,6 +13,10 @@
       "appStoreKey": {
         "keyId": "GSJAZ49N7P"
       }
+    },
+    "android": {
+      "path": "android",
+      "applicationId": "com.vibecodeapp.app_dzyq2m8q59th"
     }
   }
 }

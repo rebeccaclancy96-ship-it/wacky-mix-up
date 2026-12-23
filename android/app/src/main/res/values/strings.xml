@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Vibecode stamps the project's name here when the project is created. -->
+    <string name="app_name" formatted="false">Wacky Mix-Up!</string>
+</resources>
