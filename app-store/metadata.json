@@ -1,0 +1,72 @@
+{
+  "description": "Mix it! Make it! Get Wacky!\n\nPick two silly ingredients, pull them into the Mix-Up Lab and meet a brand-new creature. What happens when a donut meets a penguin? Or a cat meets a taco? Mix and find out!\n\nWHAT YOU CAN DO\n- Mix animals, dinosaurs, snacks and magical things\n- Discover 70 featured creatures and collect them in My Creatures\n- Dress your creatures up with hats, glasses, wings, wands and more\n- Play in the Playground: dance, feed your creature and pop bubbles\n- Hunt for the secret legendary dragon\n\nMADE FOR KIDS AND PARENTS\n- No ads\n- No in-app purchases\n- No accounts and no tracking\n- Works completely offline\n- Progress is saved only on your device\n- Grown-up settings are behind a maths question\n\nFrom OffTheGrid Games.",
+  "keywords": "kids,creature,mix,maker,animals,dinosaur,dragon,dress up,collect,offline,funny,monster",
+  "promotionalText": "Mix two silly things and meet a wacky new creature. No ads, no purchases, works offline.",
+  "primaryCategory": "GAMES",
+  "copyright": "2026 OffTheGrid Games",
+  "usesThirdPartyContent": false,
+  "reviewContact": {
+    "phone": "+61439373761",
+    "demoAccountRequired": false,
+    "firstName": "Rebecca",
+    "lastName": "Clancy",
+    "email": "hello@offthegridgames.com.au",
+    "notes": "No login needed. The game works fully offline. The Parent Area is under Settings and opens after a simple maths question."
+  },
+  "pricing": {
+    "free": true,
+    "baseTerritory": "USA"
+  },
+  "availability": {
+    "allTerritories": true,
+    "available": true
+  },
+  "privacyPolicyUrl": "https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/n/privacy.html",
+  "supportUrl": "https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/n/support.html",
+  "screenshots": [
+    {
+      "url": "https://iosbuilds.composerapi.com/screenshots/user_3M3SvRhJfncUdPM7E84ZHqFOhkC/IPHONE_69/5b41345a-431b-4288-836c-8f77df8cd7d8.png",
+      "deviceType": "IPHONE_69"
+    },
+    {
+      "url": "https://iosbuilds.composerapi.com/screenshots/user_3M3SvRhJfncUdPM7E84ZHqFOhkC/IPHONE_69/b73d6606-aadf-4bde-9e47-48cb2740437c.png",
+      "deviceType": "IPHONE_69"
+    },
+    {
+      "url": "https://iosbuilds.composerapi.com/screenshots/user_3M3SvRhJfncUdPM7E84ZHqFOhkC/IPHONE_69/6b2384ef-0457-4f15-a325-562e64f988b8.png",
+      "deviceType": "IPHONE_69"
+    },
+    {
+      "url": "https://iosbuilds.composerapi.com/screenshots/user_3M3SvRhJfncUdPM7E84ZHqFOhkC/IPHONE_69/4bf52661-1e63-41ed-8f79-f494c429a263.png",
+      "deviceType": "IPHONE_69"
+    },
+    {
+      "url": "https://iosbuilds.composerapi.com/screenshots/user_3M3SvRhJfncUdPM7E84ZHqFOhkC/IPHONE_69/fba3d140-0a22-4c54-a690-a763f47587df.png",
+      "deviceType": "IPHONE_69"
+    },
+    {
+      "url": "https://iosbuilds.composerapi.com/screenshots/user_3M3SvRhJfncUdPM7E84ZHqFOhkC/IPHONE_69/747837f1-36cc-400e-9b74-4f73e7c3ada9.png",
+      "deviceType": "IPHONE_69"
+    },
+    {
+      "url": "https://iosbuilds.composerapi.com/screenshots/user_3M3SvRhJfncUdPM7E84ZHqFOhkC/IPAD_PRO_3GEN_129/1c238c3a-65c0-478d-8fd5-e7f92faa6fd8.png",
+      "deviceType": "IPAD_PRO_3GEN_129"
+    },
+    {
+      "url": "https://iosbuilds.composerapi.com/screenshots/user_3M3SvRhJfncUdPM7E84ZHqFOhkC/IPAD_PRO_3GEN_129/ca223194-2d49-48b6-b082-f9dcdfa38d75.png",
+      "deviceType": "IPAD_PRO_3GEN_129"
+    },
+    {
+      "url": "https://iosbuilds.composerapi.com/screenshots/user_3M3SvRhJfncUdPM7E84ZHqFOhkC/IPAD_PRO_3GEN_129/ed0f49a5-920c-4837-aaf9-683754a030cf.png",
+      "deviceType": "IPAD_PRO_3GEN_129"
+    },
+    {
+      "url": "https://iosbuilds.composerapi.com/screenshots/user_3M3SvRhJfncUdPM7E84ZHqFOhkC/IPAD_PRO_3GEN_129/67845cb7-c9c9-41c0-8f75-159c5b7d8753.png",
+      "deviceType": "IPAD_PRO_3GEN_129"
+    },
+    {
+      "url": "https://iosbuilds.composerapi.com/screenshots/user_3M3SvRhJfncUdPM7E84ZHqFOhkC/IPAD_PRO_3GEN_129/ac61c5f6-7aec-4b0f-9f3c-87691b537b85.png",
+      "deviceType": "IPAD_PRO_3GEN_129"
+    }
+  ]
+}

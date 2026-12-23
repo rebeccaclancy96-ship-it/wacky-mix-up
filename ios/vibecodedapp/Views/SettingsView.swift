@@ -74,6 +74,7 @@ struct AdultGate: View {
             .buttonStyle(.borderedProminent).controlSize(.large)
         }
         .padding().onAppear { focused = true }
+        .tint(.wkViolet)
         .environment(\.colorScheme, .light)
     }
 }
@@ -91,6 +92,10 @@ struct ParentAreaView: View {
                     Label("No ads, accounts, purchases or tracking.", systemImage: "hand.raised.fill")
                     Label("Progress is saved only on this device.", systemImage: "iphone")
                     Label("No links or sharing in the children's game.", systemImage: "link.badge.plus")
+                    if let url = URL(string: "https://staticfiles.net/QUnfLx8Q4QCrwT_MokBuHUQxF-ULX0947YVwThW-wI4/p/n/privacy.html") {
+                        Link(destination: url) { Label("Privacy Policy", systemImage: "doc.text.fill") }
+                            .accessibilityIdentifier("privacy-policy-link")
+                    }
                 }
                 Section("Progress") {
                     LabeledContent("Creatures discovered", value: "\(store.discovered.count)")
@@ -106,6 +111,7 @@ struct ParentAreaView: View {
                 Button("Cancel", role: .cancel) {}
             }
         }
+        .tint(.wkViolet)
         .environment(\.colorScheme, .light)
     }
 }
