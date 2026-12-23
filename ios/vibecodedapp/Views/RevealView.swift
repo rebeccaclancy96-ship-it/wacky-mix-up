@@ -6,6 +6,7 @@ struct RevealView: View {
     let recipeID: String
     let isNew: Bool
 
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var shown = false
     @State private var rays = false
     private let catalogue = Catalogue.shared
@@ -14,27 +15,28 @@ struct RevealView: View {
         ZStack {
             ScreenBackground(name: "collection")
             if store.isUnlocked(recipeID), let r = catalogue.recipes[recipeID] {
-                VStack(spacing: 10) {
+                let big = sizeClass == .regular
+                VStack(spacing: big ? 22 : 10) {
                     OutlinedText(text: isNew ? "New Creature Discovered!" : "Look who's back!",
-                                 size: 28, fill: .wkSun, width: 3)
-                        .padding(.top, 8)
+                                 size: big ? 40 : 28, fill: .wkSun, width: 3)
+                        .padding(.top, big ? 24 : 8)
                     ZStack {
                         Circle().fill(RadialGradient(colors: [Color.white.opacity(0.85), Color.wkMagenta.opacity(0.0)],
-                                                     center: .center, startRadius: 10, endRadius: 190))
-                            .frame(width: 380, height: 380)
+                                                     center: .center, startRadius: 10, endRadius: big ? 350 : 190))
+                            .frame(width: big ? 700 : 380, height: big ? 700 : 380)
                             .scaleEffect(rays ? 1.06 : 0.94)
-                        CreatureView(recipe: r, outfit: store.outfit(for: r.id), size: 280, sparkles: true)
+                        CreatureView(recipe: r, outfit: store.outfit(for: r.id), size: big ? 520 : 280, sparkles: true)
                             .scaleEffect(shown ? 1 : 0.2)
                             .rotationEffect(.degrees(shown ? 0 : -18))
                     }
-                    .frame(height: 290)
+                    .frame(height: big ? 540 : 290)
 
                     card(r)
                     Spacer(minLength: 0)
                     actions(r)
                 }
                 .padding(.horizontal, 18)
-                .frame(maxWidth: 560)
+                .frame(maxWidth: big ? 680 : 560)
             }
         }
         .overlay { if isNew { ConfettiView(calm: store.reduceMotion).ignoresSafeArea() } }

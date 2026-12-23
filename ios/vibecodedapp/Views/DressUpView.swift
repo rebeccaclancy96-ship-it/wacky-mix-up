@@ -3,6 +3,7 @@ import SwiftUI
 struct DressUpView: View {
     @Environment(GameStore.self) private var store
     @Environment(Navigator.self) private var nav
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @State private var wiggle = 0
     @State private var note: String?
     @State private var noteTask: Task<Void, Never>?
@@ -53,7 +54,7 @@ struct DressUpView: View {
     private var stage: some View {
         ZStack {
             if let r = recipe {
-                CreatureView(recipe: r, outfit: store.outfit(for: r.id), size: 300)
+                CreatureView(recipe: r, outfit: store.outfit(for: r.id), size: sizeClass == .regular ? 460 : 300)
                     .scaleEffect(wiggle % 2 == 0 ? 1 : 1.04)
                     .animation(.spring(response: 0.3, dampingFraction: 0.5), value: wiggle)
                     .offset(y: 10)

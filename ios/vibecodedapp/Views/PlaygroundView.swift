@@ -56,6 +56,7 @@ private struct Pose {
 struct PlaygroundView: View {
     @Environment(GameStore.self) private var store
     @Environment(Navigator.self) private var nav
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     @State private var action: PlayAction = .none
     @State private var trigger = 0
@@ -149,7 +150,7 @@ struct PlaygroundView: View {
     }
 
     private func creature(_ r: Recipe) -> some View {
-        CreatureView(recipe: r, outfit: store.outfit(for: r.id), size: 250)
+        CreatureView(recipe: r, outfit: store.outfit(for: r.id), size: sizeClass == .regular ? 440 : 250)
             .scaleEffect(napping ? (asleepBreath ? 1.03 : 0.97) : 1, anchor: .bottom)
             .keyframeAnimator(initialValue: Pose(), trigger: trigger) { content, p in
                 content.scaleEffect(x: p.scaleX, y: p.scaleY, anchor: .bottom)
