@@ -77,7 +77,7 @@ fun IngredientPicker(allowed: Set<String>, onClose: () -> Unit, onPick: (String)
                                 .padding(horizontal = 16.dp),
                             contentAlignment = Alignment.Center,
                         ) {
-                            GameText(g, 15f, color = if (on) Outline else androidx.compose.ui.graphics.Color.White)
+                            GameText(g, 15f, color = if (on && chipColors[index % chipColors.size] != Grape) Outline else androidx.compose.ui.graphics.Color.White)
                         }
                     }
                 }
