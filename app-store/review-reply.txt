@@ -1,0 +1,22 @@
+Thank you for reviewing Wacky Mix-Up!
+
+PURPOSE AND AUDIENCE
+Wacky Mix-Up! is a creative play game for children, chosen and supervised by parents. Players mix two ingredients to discover new creatures, collect them, dress them up and play with them. It gives children calm, imaginative play with no ads, purchases, accounts or internet connection needed.
+
+HOW TO USE (no login, account or sample files)
+1. Tap LET'S PLAY, choose two ingredients (or tap Surprise), then tap Mix It Up.
+2. My Creatures shows discoveries. Dress Up changes outfits. Play-ground lets you dance, tickle, bounce, nap, feed and pop bubbles.
+3. Discovering all 70 creatures awards a trophy and unlocks the Legendary Laboratory. There, add Rainbow, Star and Cloud.
+4. Settings has Sound effects, Calm motion, How to Play and a Parent Area behind a maths question, which holds the privacy policy link and game reset.
+
+EXTERNAL SERVICES
+None. The game runs entirely on the device: no data providers, authentication, payments, analytics, advertising or AI services. The only external link is the privacy policy in the Parent Area. Progress is saved only on the device.
+
+REGIONAL DIFFERENCES
+None. The app functions the same in every region where it is available.
+
+REGULATED INDUSTRY / THIRD-PARTY MATERIAL
+The app is not in a regulated industry. The fonts (Lilita One and Nunito) are used under the SIL Open Font License.
+
+USER-GENERATED CONTENT, ACCOUNTS, PAID CONTENT, IN-APP PURCHASES
+The app has none of these.
