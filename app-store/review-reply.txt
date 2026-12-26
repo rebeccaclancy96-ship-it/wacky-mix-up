@@ -16,7 +16,7 @@ REGIONAL DIFFERENCES
 None. The app functions the same in every region where it is available.
 
 REGULATED INDUSTRY / THIRD-PARTY MATERIAL
-The app is not in a regulated industry. The fonts (Lilita One and Nunito) are used under the SIL Open Font License.
+The app is not in a regulated industry. The developer has permission to use and holds the rights to all artwork and sounds in the app. The fonts (Lilita One and Nunito) are used under the SIL Open Font License.
 
 USER-GENERATED CONTENT, ACCOUNTS, PAID CONTENT, IN-APP PURCHASES
 The app has none of these.
