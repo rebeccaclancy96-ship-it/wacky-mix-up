@@ -10,7 +10,8 @@
     "ownerId": "user_3M3SvRhJfncUdPM7E84ZHqFOhkC"
   },
   "options": {
-    "appName": "Wacky Mix-Up!"
+    "appName": "Wacky Mix-Up!",
+    "privacyFile": "/home/user/workspace/app-store/privacy.html"
   },
   "reviewEmail": "rebeccaclancy96@gmail.com"
 }
