@@ -24,6 +24,7 @@ import androidx.compose.material.icons.automirrored.filled.DirectionsWalk
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.BackHand
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.PhoneAndroid
 import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material3.AlertDialog
@@ -90,6 +91,8 @@ fun SettingsScreen(game: GameViewModel, state: GameState, nav: Nav) {
             WoodenSign("Settings", 240.dp, 28f)
             val card = RoundedCornerShape(24.dp)
             Column(Modifier.fillMaxWidth().background(Cream, card).border(4.dp, Sun, card).padding(horizontal = 16.dp)) {
+                ToggleRow("Music", Icons.Filled.MusicNote, state.musicOn, "music-toggle") { game.setMusic(it) }
+                HorizontalDivider(color = Violet.copy(alpha = 0.25f))
                 ToggleRow("Sound effects", Icons.AutoMirrored.Filled.VolumeUp, state.soundOn, "sound-toggle") { game.setSound(it) }
                 HorizontalDivider(color = Violet.copy(alpha = 0.25f))
                 ToggleRow("Calm motion", Icons.AutoMirrored.Filled.DirectionsWalk, state.calmMotion, "motion-toggle") { game.setCalm(it) }

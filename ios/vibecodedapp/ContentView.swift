@@ -2,6 +2,8 @@ import SwiftUI
 
 struct RootView: View {
     @Environment(Navigator.self) private var nav
+    @Environment(GameStore.self) private var store
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         @Bindable var nav = nav
@@ -23,5 +25,8 @@ struct RootView: View {
                 }
         }
         .tint(.wkSun)
+        .onChange(of: store.musicOn && scenePhase == .active, initial: true) { _, playing in
+            SoundPlayer.shared.setMusic(playing: playing)
+        }
     }
 }

@@ -11,6 +11,7 @@ private struct SaveData: Codable {
     var pendingLegendaryReveal: Bool?
     var outfits: [String: [String: String]] = [:]
     var sound = false
+    var music: Bool?
     var reduceMotion = false
 }
 
@@ -23,6 +24,7 @@ final class GameStore {
     private(set) var outfits: [String: [String: String]] = [:]
     var soundOn = false { didSet { save() } }
     var reduceMotion = false { didSet { save() } }
+    var musicOn = true { didSet { save() } }
     var bubblePops = 0
     /// Separate from the 70 regular discoveries: one secret dragon per save, assigned once.
     private(set) var legendaryID: String?
@@ -161,6 +163,7 @@ final class GameStore {
         pendingLegendaryReveal = (s.pendingLegendaryReveal ?? false) && legendaryID != nil
         if let sel = s.selected, isUnlocked(sel) { selected = sel } else { selected = nil }
         outfits = s.outfits.filter { catalogue.recipes[$0.key] != nil || Legendary.isLegendary($0.key) }
+        musicOn = s.music ?? true
         soundOn = s.sound
         reduceMotion = s.reduceMotion
         awardTrophyIfEarned()
@@ -175,7 +178,7 @@ final class GameStore {
         let s = SaveData(discovered: discovered, selected: selected, legendaryID: legendaryID,
                          trophyAwarded: trophyAwarded, pendingTrophyReveal: pendingTrophyReveal,
                          pendingLegendaryReveal: pendingLegendaryReveal, outfits: outfits,
-                         sound: soundOn, reduceMotion: reduceMotion)
+                         sound: soundOn, music: musicOn, reduceMotion: reduceMotion)
         guard let data = try? JSONEncoder().encode(s) else { return false }
         UserDefaults.standard.set(data, forKey: defaultsKey)
         return UserDefaults.standard.data(forKey: defaultsKey) == data

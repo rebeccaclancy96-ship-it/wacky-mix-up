@@ -23,6 +23,16 @@ class MainActivity : ComponentActivity() {
         setContent { AppTheme { WackyApp(game) } }
     }
 
+    override fun onStart() {
+        super.onStart()
+        game.setVisible(true)
+    }
+
+    override fun onStop() {
+        game.setVisible(false)
+        super.onStop()
+    }
+
     private companion object {
         const val TAG = "MainActivity"
     }

@@ -14,6 +14,8 @@ struct SettingsView: View {
                 HStack { BackButton { nav.pop() }; Spacer() }
                 WoodenSign(title: "Settings", width: 240, size: 28)
                 VStack(spacing: 0) {
+                    toggleRow("Music", "music.note", $store.musicOn, id: "music-toggle")
+                    Divider()
                     toggleRow("Sound effects", "speaker.wave.2.fill", $store.soundOn, id: "sound-toggle")
                     Divider()
                     toggleRow("Calm motion", "figure.walk.motion", $store.reduceMotion, id: "motion-toggle")

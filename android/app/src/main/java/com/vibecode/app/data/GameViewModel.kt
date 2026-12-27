@@ -21,6 +21,7 @@ data class GameState(
     /** creature id -> slot name -> accessory id */
     val outfits: Map<String, Map<String, String>> = emptyMap(),
     val soundOn: Boolean = false,
+    val musicOn: Boolean = true,
     val calmMotion: Boolean = false,
     val bubblePops: Int = 0,
 ) {
@@ -47,6 +48,7 @@ data class GameState(
 class GameViewModel(app: Application) : AndroidViewModel(app) {
     private val prefs = app.getSharedPreferences("wacky", Context.MODE_PRIVATE)
     private val sounds = SoundPlayer(app)
+    private var visible = false
     private val _state: MutableStateFlow<GameState>
     val state: StateFlow<GameState>
 
@@ -81,6 +83,16 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     fun select(id: String) = update { it.copy(selected = id) }
     fun setSound(on: Boolean) = update { it.copy(soundOn = on) }
+    fun setMusic(on: Boolean) {
+        update { it.copy(musicOn = on) }
+        sounds.setMusic(on && visible)
+    }
+
+    fun setVisible(shown: Boolean) {
+        visible = shown
+        sounds.setMusic(shown && _state.value.musicOn)
+    }
+
     fun setCalm(on: Boolean) = update { it.copy(calmMotion = on) }
     fun popBubble() = update { it.copy(bubblePops = it.bubblePops + 1) }
     fun finishTrophyReveal() = update { it.copy(pendingTrophyReveal = false) }
@@ -110,7 +122,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
 
     fun clearOutfit(id: String) = update { it.copy(outfits = it.outfits - id) }
 
-    fun resetAll() = update { GameState(soundOn = it.soundOn, calmMotion = it.calmMotion) }
+    fun resetAll() = update { GameState(soundOn = it.soundOn, musicOn = it.musicOn, calmMotion = it.calmMotion) }
 
     private fun load(): GameState {
         val text = prefs.getString(KEY, null) ?: return GameState()
@@ -130,6 +142,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
                     slots.keys().asSequence().associateWith { slots.getString(it) }
                 },
                 soundOn = o.optBoolean("sound"),
+                musicOn = o.optBoolean("music", true),
                 calmMotion = o.optBoolean("reduceMotion"),
             )
             val selected = o.optString("selected")
@@ -155,6 +168,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app) {
             .put("pendingLegendaryReveal", s.pendingLegendaryReveal)
             .put("outfits", outfits)
             .put("sound", s.soundOn)
+            .put("music", s.musicOn)
             .put("reduceMotion", s.calmMotion)
         val edit = prefs.edit().putString(KEY, o.toString())
         return if (now) edit.commit() else true.also { edit.apply() }
